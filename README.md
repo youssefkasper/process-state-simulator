@@ -4,9 +4,9 @@ A public two-person Operating Systems project implementing a C11 command-line si
 
 ## Current status
 
-The repository is in the project-setup stage. This stage covers architecture, documentation, task ownership, and collaboration settings. Simulator source files, shared headers, the Makefile, and executable tests are not implemented yet. No build or test success is claimed.
+The current implementation provides the shared headers, fixed-size process-table storage, creation and admission, and CPU operations with focused unit tests. The production build creates a core static library only; the complete CLI application is not linked yet.
 
-Implementation will take place on separate feature branches after the setup pull request has been reviewed.
+The real state-validation and suspension modules, CLI, optional history, and end-to-end integration remain for later work. Focused tests use a configurable test-only validator double and do not exercise the real transition validator or the T1–T6 integration scenarios.
 
 ## Team and responsibilities
 
@@ -82,7 +82,7 @@ The shared headers will define the state enum, process and process-table structu
 
 ## Build and test
 
-Build commands will become available with the implementation. The planned commands are:
+This core-only stage supports the following commands on Arch Linux with GCC and GNU Make:
 
 ```sh
 make
@@ -90,7 +90,11 @@ make test
 make clean
 ```
 
-They are not runnable yet because the implementation and Makefile have not been added. The planned strict flags are `-std=c11 -Wall -Wextra -Wpedantic -Werror`. A separate optional sanitizer target may use AddressSanitizer and UndefinedBehaviorSanitizer when supported; results will be reported only if that target is actually run.
+- `make` compiles the process-table and CPU modules into `build/libprocess_core.a`. It does not link a production executable because `main`, the CLI, and the real state and suspension implementations are not integrated yet.
+- `make test` builds and runs `build/tests/test_process_table` and `build/tests/test_cpu_operations`. Only these focused executables link the configurable validator double from `tests/support/`; the production objects and core library do not contain it.
+- `make clean` removes the generated `build/` directory.
+
+The strict compilation flags are `-std=c11 -Wall -Wextra -Wpedantic -Werror`. An additional `make sanitize` target runs the same focused tests in a separate `build/sanitize/` directory with AddressSanitizer and UndefinedBehaviorSanitizer when GCC supports them. These targets do not run full CLI integration or T1–T6, and no complete-simulator result is claimed.
 
 ## Collaboration
 
