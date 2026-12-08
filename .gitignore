@@ -1,0 +1,30 @@
+# C build outputs
+*.o
+*.d
+*.a
+*.so
+*.so.*
+/build/
+/bin/
+/process_state_simulator
+
+# Test executables and temporary test artifacts
+/tests/test_process_table
+/tests/test_cpu_operations
+/tests/test_state
+/tests/test_suspension_operations
+/tests/test_integration
+/tests/*.tmp
+
+# Crash dumps
+/core
+/core.[0-9]*
+/vgcore.*
+
+# Local editor files
+*~
+*.swp
+*.swo
+.DS_Store
+.vscode/
+.idea/
