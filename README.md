@@ -1,6 +1,6 @@
 # Process State Transition Simulator
 
-A private two-person Operating Systems project implementing a C11 command-line simulator for the seven-state process transition model. The finished program will use a fixed-size process table to demonstrate process admission, dispatch, I/O, suspension, activation, and termination. It will simulate state transitions only; it will not create or control real operating-system processes.
+A public two-person Operating Systems project implementing a C11 command-line simulator for the seven-state process transition model. The finished program will use a fixed-size process table to demonstrate process admission, dispatch, I/O, suspension, activation, and termination. It will simulate state transitions only; it will not create or control real operating-system processes.
 
 ## Current status
 
