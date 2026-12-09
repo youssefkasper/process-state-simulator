@@ -4,9 +4,9 @@ A public two-person Operating Systems project implementing a C11 command-line si
 
 ## Current status
 
-The current implementation provides the shared headers, fixed-size process-table storage, creation and admission, and CPU operations with focused unit tests. The production build creates a core static library only; the complete CLI application is not linked yet.
+The current implementation provides the shared headers, fixed-size process-table storage, creation and admission, CPU operations, and command-line interface source. Focused core unit tests and isolated scripted CLI checks are available. `make` compiles the production core, startup, and CLI objects and creates a core static library, but it does not link the final application.
 
-The real state-validation and suspension modules, CLI, optional history, and end-to-end integration remain for later work. Focused tests use a configurable test-only validator double and do not exercise the real transition validator or the T1–T6 integration scenarios.
+The final production link still requires mouadamjar's real state-validation and suspension modules. Optional history remains deferred. The CLI test executable uses test-only state and suspension doubles; it does not exercise the real modules, T1–T6, or real end-to-end integration.
 
 ## Team and responsibilities
 
@@ -82,7 +82,7 @@ The shared headers will define the state enum, process and process-table structu
 
 ## Build and test
 
-This core-only stage supports the following commands on Arch Linux with GCC and GNU Make:
+This stage supports the following commands on Arch Linux with GCC and GNU Make:
 
 ```sh
 make
@@ -90,11 +90,11 @@ make test
 make clean
 ```
 
-- `make` compiles the process-table and CPU modules into `build/libprocess_core.a`. It does not link a production executable because `main`, the CLI, and the real state and suspension implementations are not integrated yet.
-- `make test` builds and runs `build/tests/test_process_table` and `build/tests/test_cpu_operations`. Only these focused executables link the configurable validator double from `tests/support/`; the production objects and core library do not contain it.
+- `make` compiles the process-table, CPU, startup, and CLI modules. It creates `build/libprocess_core.a` plus `build/main.o` and `build/cli.o`, but does not link a production executable while the real state and suspension implementations are absent. There is no production run command yet.
+- `make test` runs `build/tests/test_process_table`, `build/tests/test_cpu_operations`, and the isolated scripted checks in `tests/cli_checks.sh`. The scripted checks drive `build/tests/test_cli`, which uses the state and suspension doubles from `tests/support/`. These doubles are linked only into test executables and are not part of the production objects or core archive.
 - `make clean` removes the generated `build/` directory.
 
-The strict compilation flags are `-std=c11 -Wall -Wextra -Wpedantic -Werror`. An additional `make sanitize` target runs the same focused tests in a separate `build/sanitize/` directory with AddressSanitizer and UndefinedBehaviorSanitizer when GCC supports them. These targets do not run full CLI integration or T1–T6, and no complete-simulator result is claimed.
+The strict compilation flags are `-std=c11 -Wall -Wextra -Wpedantic -Werror`. `make sanitize` runs all available focused tests in a separate `build/sanitize/` directory with AddressSanitizer and UndefinedBehaviorSanitizer when GCC supports them. These targets do not run T1–T6 or real end-to-end integration, and no complete-simulator result is claimed.
 
 ## Collaboration
 

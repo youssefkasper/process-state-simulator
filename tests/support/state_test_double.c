@@ -40,3 +40,25 @@ bool state_transition_is_legal(ProcessState source, ProcessState destination)
     last_destination = destination;
     return legal;
 }
+
+const char *state_name(ProcessState state)
+{
+    switch (state) {
+    case STATE_NEW:
+        return "NEW";
+    case STATE_READY_ACTIVE:
+        return "READY_ACTIVE";
+    case STATE_READY_SUSPENDED:
+        return "READY_SUSPENDED";
+    case STATE_RUNNING:
+        return "RUNNING";
+    case STATE_BLOCKED_ACTIVE:
+        return "BLOCKED_ACTIVE";
+    case STATE_BLOCKED_SUSPENDED:
+        return "BLOCKED_SUSPENDED";
+    case STATE_TERMINATED:
+        return "TERMINATED";
+    default:
+        return "UNKNOWN";
+    }
+}
