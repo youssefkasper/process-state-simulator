@@ -182,6 +182,25 @@ static void test_invalid_io_preserves_running_state_and_owner(void)
     ASSERT(cpu_owner(&table)->pid == 12);
 }
 
+static void test_io_request_from_non_running_preserves_table(void)
+{
+    ProcessTable table;
+    ProcessTable before;
+
+    process_table_init(&table);
+    ASSERT(process_table_create(&table, 12) == OPERATION_OK);
+    state_test_double_set_legal(true);
+    ASSERT(process_table_transition(&table, 12, STATE_BLOCKED_SUSPENDED) ==
+           OPERATION_OK);
+    before = table;
+    state_test_double_reset();
+    state_test_double_set_legal(true);
+    ASSERT(cpu_request_io(&table, 12) == OPERATION_INVALID_TRANSITION);
+    ASSERT(tables_equal(&table, &before));
+    ASSERT(state_test_double_call_count() == 0);
+    ASSERT(cpu_owner(&table) == NULL);
+}
+
 static void test_invalid_termination_preserves_ready_state_and_idle_cpu(void)
 {
     ProcessTable table;
@@ -261,6 +280,7 @@ int main(void)
     RUN(test_io_request_maps_to_blocked_and_releases_cpu);
     RUN(test_termination_maps_to_terminated_and_releases_cpu);
     RUN(test_invalid_io_preserves_running_state_and_owner);
+    RUN(test_io_request_from_non_running_preserves_table);
     RUN(test_invalid_termination_preserves_ready_state_and_idle_cpu);
     RUN(test_nonexistent_cpu_operations_preserve_table_and_owner);
     RUN(test_rejected_dispatch_does_not_acquire_idle_cpu);

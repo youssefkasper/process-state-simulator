@@ -9,6 +9,14 @@ OperationResult cpu_dispatch(ProcessTable *table, int pid)
 
 OperationResult cpu_request_io(ProcessTable *table, int pid)
 {
+    const Process *process = process_table_find(table, pid);
+
+    if (process == NULL) {
+        return OPERATION_NOT_FOUND;
+    }
+    if (process->state != STATE_RUNNING) {
+        return OPERATION_INVALID_TRANSITION;
+    }
     return process_table_transition(table, pid, STATE_BLOCKED_ACTIVE);
 }
 

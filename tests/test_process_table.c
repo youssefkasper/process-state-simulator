@@ -183,6 +183,24 @@ static void test_rejected_admission_preserves_table(void)
     ASSERT(state_test_double_last_destination() == STATE_READY_ACTIVE);
 }
 
+static void test_admission_from_non_new_preserves_table(void)
+{
+    ProcessTable table;
+    ProcessTable before;
+
+    process_table_init(&table);
+    ASSERT(process_table_create(&table, 9) == OPERATION_OK);
+    state_test_double_set_legal(true);
+    ASSERT(process_table_transition(&table, 9, STATE_RUNNING) == OPERATION_OK);
+    before = table;
+    state_test_double_reset();
+    state_test_double_set_legal(true);
+    ASSERT(process_table_admit(&table, 9, STATE_READY_SUSPENDED) ==
+           OPERATION_INVALID_TRANSITION);
+    ASSERT(tables_equal(&table, &before));
+    ASSERT(state_test_double_call_count() == 0);
+}
+
 static void test_nonexistent_admission_preserves_table(void)
 {
     ProcessTable table;
@@ -277,6 +295,7 @@ int main(void)
     RUN(test_admit_suspended_calls_validator);
     RUN(test_invalid_admission_destinations_preserve_table);
     RUN(test_rejected_admission_preserves_table);
+    RUN(test_admission_from_non_new_preserves_table);
     RUN(test_nonexistent_admission_preserves_table);
     RUN(test_accepted_transition_uses_validator);
     RUN(test_rejected_transition_preserves_complete_table);
