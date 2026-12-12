@@ -1,54 +1,86 @@
 # Process State Transition Simulator
 
-A public two-person Operating Systems project implementing a C11 command-line simulator for the seven-state process transition model. The finished program will use a fixed-size process table to demonstrate process admission, dispatch, I/O, suspension, activation, and termination. It will simulate state transitions only; it will not create or control real operating-system processes.
+A two-person Operating Systems project implementing a C11 command-line simulator for the seven-state process transition model. The program stores up to 20 simulated processes in a fixed-size array and supports admission, dispatch, I/O events, suspension, activation, termination, and process listing. It simulates state transitions only; it does not create or control real operating-system processes.
 
-## Current status
+## Features
 
-The current implementation provides the shared headers, fixed-size process-table storage, creation and admission, CPU operations, and command-line interface source. Focused core unit tests and isolated scripted CLI checks are available. `make` compiles the production core, startup, and CLI objects and creates a core static library, but it does not link the final application.
+- Exactly seven states and twelve legal transitions
+- Unique PIDs and a fixed process-table capacity of 20
+- Admission restricted to `NEW` processes
+- One simulated CPU, with at most one `RUNNING` process
+- Validation before mutation, so rejected operations preserve the table
+- Complete-line input parsing with recovery from invalid and overlong input
+- Clear acceptance, rejection, and process-listing output
+- Focused unit tests, real-module integration tests, and scripted CLI checks
+- Optional AddressSanitizer and UndefinedBehaviorSanitizer checks
 
-The final production link still requires mouadamjar's real state-validation and suspension modules. Optional history remains deferred. The CLI test executable uses test-only state and suspension doubles; it does not exercise the real modules, T1–T6, or real end-to-end integration.
-
-## Team and responsibilities
-
-| Contributor | Planned responsibility | Main focus |
-| --- | --- | --- |
-| youssefkasper | Approximately 70% | Architecture, shared interfaces, process table, CPU operations, CLI, integration, build configuration, and integration testing |
-| mouadamjar | Approximately 30% | State names, legal-transition validation, suspension, activation, I/O completion, related unit tests, and validation documentation |
-
-These percentages describe planned responsibility and integration effort, not lines of code. See [TEAM_TASKS.md](docs/TEAM_TASKS.md) for file ownership and dependencies.
+Transition history is optional in the assignment and is not included. The required menu operations are complete.
 
 ## Development environment
 
-The chosen development environment is **Arch Linux with GCC and Make**, using C11. Git and GitHub CLI are used for version control and collaboration.
-
-The setup environment was checked on 2026-12-08 and contained:
-
-- Arch Linux (rolling), running kernel `7.3.6-arch1-2` on x86_64
-- Git 2.56.1
-- GitHub CLI 2.106.0, authenticated as `youssefkasper`
-- GCC 16.2.1
-- GNU Make 4.4.1
-
-If any required tool is missing on an Arch development machine, the relevant packages can be installed with:
+The chosen development platform is **Arch Linux with GCC and GNU Make**, using C11. On a fresh Arch installation, install the required tools with:
 
 ```sh
-sudo pacman -S --needed base-devel git github-cli
+sudo pacman -S --needed base-devel git
 ```
 
-Package installation is a manual step; no packages were installed during repository setup. The original assignment's request for Ubuntu terminal evidence still needs instructor confirmation. Arch output must not be presented as Ubuntu output.
+The original assignment requests Ubuntu terminal evidence. The team must confirm with the instructor whether Arch evidence is acceptable; Arch output must not be described as Ubuntu output.
 
-## Documentation
+## Build and run
 
-- [Requirements](docs/REQUIREMENTS.md): states, transitions, invariants, menu, exclusions, and deliverables
-- [Team tasks](docs/TEAM_TASKS.md): the 70/30 ownership plan, file boundaries, branches, and dependencies
-- [Git workflow](docs/GIT_WORKFLOW.md): branch, review, conflict-resolution, and pull-request rules
-- [Design contract](docs/DESIGN_CONTRACT.md): shared C types, interfaces, module authority, and error conventions
-- [Test plan](docs/TEST_PLAN.md): required and additional cases, all currently unexecuted
-- [Report checklist](docs/REPORT_CHECKLIST.md): eventual submission evidence and items to confirm with the instructor
+From the repository root:
 
-## Proposed source layout
+```sh
+make
+./build/process_state_simulator
+```
 
-The following layout is a plan, not a statement that these files already exist:
+The build uses these strict flags:
+
+```text
+-std=c11 -Wall -Wextra -Wpedantic -Werror
+```
+
+The menu is:
+
+```text
+1. Create process
+2. Admit process
+3. Dispatch process
+4. Request I/O
+5. Complete I/O event
+6. Suspend process
+7. Activate process
+8. Terminate process
+9. List processes
+0. Exit
+```
+
+A process is created in `NEW`. Admission offers `READY_ACTIVE` or `READY_SUSPENDED`. Every accepted transition prints its old and new states. See [REQUIREMENTS.md](docs/REQUIREMENTS.md) for the complete transition table and [DEMO_GUIDE.md](docs/DEMO_GUIDE.md) for reproducible demonstration paths.
+
+## Test and clean
+
+```sh
+make test
+make sanitize
+make clean
+```
+
+`make test` builds the real application and runs:
+
+- Process-table unit tests
+- CPU-operation unit tests
+- State-name and exhaustive 49-pair transition-validation tests
+- Suspension, activation, and I/O-completion tests
+- Twelve real-module integration tests, including T1–T6 and every invalid source state for every operation
+- Thirty-one isolated CLI scenarios
+- The same thirty-one CLI scenarios against `build/process_state_simulator`
+
+`make sanitize` runs the complete suite in `build/sanitize/` with AddressSanitizer and UndefinedBehaviorSanitizer. `make clean` removes all generated build files.
+
+The latest recorded results are in [TEST_RESULTS.md](docs/TEST_RESULTS.md). Test doubles under `tests/support/` are linked only into focused test executables; the production application and real integration test use `src/state.c` and `src/suspension_operations.c`.
+
+## Source layout
 
 ```text
 include/
@@ -58,44 +90,54 @@ include/
     cpu_operations.h
     suspension_operations.h
     cli.h
-    history.h                  # only if optional history is attempted
 src/
     main.c
-    cli.c                      # if kept separate from main.c
+    cli.c
     process_table.c
     cpu_operations.c
     state.c
     suspension_operations.c
-    history.c                  # only if optional history is attempted
 tests/
     test_process_table.c
     test_cpu_operations.c
     test_state.c
     test_suspension_operations.c
     test_integration.c
+    cli_checks.sh
+    support/
 docs/
 Makefile
 README.md
 ```
 
-The shared headers will define the state enum, process and process-table structures, operation return values, and public function prototypes. youssefkasper will coordinate changes to those headers after the interface contract is reviewed.
+## Design summary
 
-## Build and test
+`ProcessTable` is the single source of truth for process states. `src/state.c` is the single authority for transition legality. Every post-creation mutation passes through `process_table_transition`, which validates the transition before changing the table and rejects entry into `RUNNING` while another process owns the CPU. CPU ownership is derived by scanning for the `RUNNING` process, so there is no independent CPU flag that can become inconsistent.
 
-This stage supports the following commands on Arch Linux with GCC and GNU Make:
+See [DESIGN_CONTRACT.md](docs/DESIGN_CONTRACT.md) for interfaces and module boundaries and [STATE_VALIDATION.md](docs/STATE_VALIDATION.md) for the transition-validation approach.
 
-```sh
-make
-make test
-make clean
-```
+## Team contributions
 
-- `make` compiles the process-table, CPU, startup, and CLI modules. It creates `build/libprocess_core.a` plus `build/main.o` and `build/cli.o`, but does not link a production executable while the real state and suspension implementations are absent. There is no production run command yet.
-- `make test` runs `build/tests/test_process_table`, `build/tests/test_cpu_operations`, and the isolated scripted checks in `tests/cli_checks.sh`. The scripted checks drive `build/tests/test_cli`, which uses the state and suspension doubles from `tests/support/`. These doubles are linked only into test executables and are not part of the production objects or core archive.
-- `make clean` removes the generated `build/` directory.
+| Contributor | Completed responsibility |
+| --- | --- |
+| youssefkasper | Architecture, shared interfaces, process table, CPU operations, CLI, process listing, build configuration, integration, integration and CLI testing, command-source fixes, and final documentation |
+| mouadamjar | State names, legal-transition validation, suspension, activation, I/O completion, related unit tests, validation documentation, and focused CI |
 
-The strict compilation flags are `-std=c11 -Wall -Wextra -Wpedantic -Werror`. `make sanitize` runs all available focused tests in a separate `build/sanitize/` directory with AddressSanitizer and UndefinedBehaviorSanitizer when GCC supports them. These targets do not run T1–T6 or real end-to-end integration, and no complete-simulator result is claimed.
+The approximately 70/30 division describes responsibility and integration effort, not lines of code. Both modules were reviewed and tested together through pull requests. See [TEAM_TASKS.md](docs/TEAM_TASKS.md) for ownership details.
+
+## Documentation and submission
+
+- [Project report](docs/REPORT.md)
+- [Requirements](docs/REQUIREMENTS.md)
+- [Design contract](docs/DESIGN_CONTRACT.md)
+- [Test plan](docs/TEST_PLAN.md)
+- [Recorded test results](docs/TEST_RESULTS.md)
+- [Demonstration guide](docs/DEMO_GUIDE.md)
+- [Report and submission checklist](docs/REPORT_CHECKLIST.md)
+- [Git workflow](docs/GIT_WORKFLOW.md)
+
+The remaining submission actions are to capture genuine terminal screenshots using the demonstration guide and confirm the two-person team and Arch evidence with the instructor. No screenshots or instructor approval are fabricated in this repository.
 
 ## Collaboration
 
-`main` contains reviewed releases and `develop` is the integration branch. Feature branches target `develop` through pull requests. youssefkasper reviews and controls merging, and both contributors keep changes within their assigned module boundaries. See [GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) for the working procedure.
+`main` contains reviewed releases and `develop` is the integration branch. Feature branches target `develop` through pull requests. youssefkasper reviews and controls merging. See [GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) for the working procedure.

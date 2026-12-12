@@ -43,8 +43,17 @@ OperationResult process_table_create(ProcessTable *table, int pid)
 OperationResult process_table_admit(ProcessTable *table, int pid,
                                     ProcessState destination)
 {
+    const Process *process;
+
     if (destination != STATE_READY_ACTIVE &&
         destination != STATE_READY_SUSPENDED) {
+        return OPERATION_INVALID_TRANSITION;
+    }
+    process = process_table_find(table, pid);
+    if (process == NULL) {
+        return OPERATION_NOT_FOUND;
+    }
+    if (process->state != STATE_NEW) {
         return OPERATION_INVALID_TRANSITION;
     }
     return process_table_transition(table, pid, destination);
