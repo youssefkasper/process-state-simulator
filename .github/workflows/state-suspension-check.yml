@@ -1,0 +1,37 @@
+name: State and suspension checks
+
+on:
+  push:
+    branches:
+      - feature/state-suspension
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  state-suspension:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create build directory
+        run: mkdir -p build
+
+      - name: Compile state test
+        run: >-
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror
+          tests/test_state.c src/state.c -o build/test_state
+
+      - name: Run state test
+        run: ./build/test_state
+
+      - name: Compile suspension test
+        run: >-
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror
+          tests/test_suspension_operations.c src/suspension_operations.c
+          src/process_table.c tests/support/state_test_double.c
+          -o build/test_suspension_operations
+
+      - name: Run suspension test
+        run: ./build/test_suspension_operations
