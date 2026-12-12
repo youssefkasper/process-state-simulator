@@ -1,6 +1,6 @@
 # Team Tasks and Ownership
 
-The project has exactly two contributors. The approximate 70/30 split describes planned responsibility and integration effort; it is not a line-count target.
+The project has exactly two contributors. The approximate 70/30 split describes responsibility and integration effort; it is not a line-count target.
 
 ## youssefkasper — project leader, approximately 70%
 
@@ -34,7 +34,7 @@ Owned files:
 - `Makefile`
 - General `README.md` and build/run documentation
 
-Proposed implementation branches:
+Implementation branches:
 
 - `feature/shared-architecture`: reviewed shared types, structures, return values, and public prototypes
 - `feature/process-cpu`: process table, creation/admission, dispatch, I/O request, termination, and their tests
@@ -58,7 +58,7 @@ Owned files:
 - `src/suspension_operations.c`
 - `tests/test_state.c`
 - `tests/test_suspension_operations.c`
-- His focused module documentation, proposed as `docs/STATE_VALIDATION.md`
+- `docs/STATE_VALIDATION.md`
 
 Implementation branch:
 
@@ -74,7 +74,7 @@ Implementation branch:
 6. youssefkasper's CLI and integration work depend on both the core process/CPU modules and mouadamjar's state/suspension modules.
 7. Optional history is deferred until all required functionality works and the core test plan has been executed successfully.
 
-The proposed implementation branches will be created from the latest `develop` when implementation begins; this setup run does not create them. Each implementation pull request targets `develop`.
+Implementation occurred on `feature/process-cpu`, `feature/cli-integration`, and `feature/state-suspension`. Final integration and submission work uses `feature/final-integration`. Each implementation pull request targets `develop`.
 
 ## Integration responsibilities
 

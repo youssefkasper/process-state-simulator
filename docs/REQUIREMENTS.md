@@ -4,7 +4,7 @@
 
 Process State Transition Simulator is a C11 command-line application for an Operating Systems project. It models process states and transitions in memory using fixed-size storage. Development targets Arch Linux with GCC and Make. It does not manage real operating-system processes or devices.
 
-The project has exactly two contributors: youssefkasper and mouadamjar. Their planned work and ownership boundaries are recorded in [TEAM_TASKS.md](TEAM_TASKS.md).
+The project has exactly two contributors: youssefkasper and mouadamjar. Their completed work and ownership boundaries are recorded in [TEAM_TASKS.md](TEAM_TASKS.md).
 
 ## Process states
 
@@ -101,24 +101,24 @@ Do not add any of the following:
 
 ## Build requirements for implementation
 
-The later implementation will provide `make`, `make test`, and `make clean`. The strict compilation flags are:
+The Makefile provides `make`, `make test`, `make sanitize`, and `make clean`. The strict compilation flags are:
 
 ```text
 -std=c11 -Wall -Wextra -Wpedantic -Werror
 ```
 
-A separate optional sanitizer target may enable AddressSanitizer and UndefinedBehaviorSanitizer when supported. No sanitizer result may be claimed unless that target is actually executed.
+`make sanitize` enables AddressSanitizer and UndefinedBehaviorSanitizer with frame pointers. The recorded sanitizer results in [TEST_RESULTS.md](TEST_RESULTS.md) come from an actual execution of that target.
 
-## Eventual deliverables
+## Deliverables
 
-The final submission is expected to include:
+The completed project includes:
 
 - All necessary `.c` and `.h` files
-- A Makefile supporting the documented build, test, and clean commands
+- A Makefile supporting the documented build, test, sanitizer, and clean commands
 - Build and run instructions
 - Tests and truthful results from executed tests
 - A report of approximately 4–6 pages covering background, state definitions, transition rules, system design, detailed design, testing results, and conclusions
 - Genuine terminal evidence from the environment actually used, including normal, suspended, CPU-busy rejection, and invalid-operation paths
 - A truthful contribution section covering only youssefkasper and mouadamjar
 
-[REPORT_CHECKLIST.md](REPORT_CHECKLIST.md) records the submission checklist and the instructor-confirmation items. [TEST_PLAN.md](TEST_PLAN.md) defines the test cases. None of the implementation, final report, screenshots, or test results is delivered during setup.
+[REPORT_CHECKLIST.md](REPORT_CHECKLIST.md) records the submission checklist and instructor-confirmation items. [TEST_PLAN.md](TEST_PLAN.md) defines the test cases, and [TEST_RESULTS.md](TEST_RESULTS.md) records actual results. The report is in [REPORT.md](REPORT.md), and [DEMO_GUIDE.md](DEMO_GUIDE.md) provides the paths for capturing genuine terminal screenshots. Instructor confirmation and the team's own screenshots remain external submission actions.
