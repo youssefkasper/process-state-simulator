@@ -1,6 +1,6 @@
 # Design Contract
 
-This is the proposed interface contract for implementation. It does not add simulator source code or shared headers during the setup stage. youssefkasper coordinates the headers under `include/`; both contributors review this contract before depending on it.
+This is the interface contract used by the completed implementation. youssefkasper coordinates the headers under `include/`; both contributors reviewed this contract before depending on it.
 
 ## Design rules
 
@@ -14,7 +14,7 @@ This is the proposed interface contract for implementation. It does not add simu
 - Activation changes only the process state; it never calls dispatch.
 - A rejected operation leaves the process state, table contents, and CPU condition unchanged.
 
-## Proposed shared headers
+## Shared headers
 
 | Header | Contract owned there |
 | --- | --- |
@@ -30,7 +30,7 @@ youssefkasper owns these shared headers after review. mouadamjar includes them r
 
 ## Shared types
 
-The proposed declarations use prefixed enum constants in C while `state_name` returns the required state names exactly:
+The declarations use prefixed enum constants in C while `state_name` returns the required state names exactly:
 
 ```c
 #include <stddef.h>
@@ -114,7 +114,7 @@ The optional history interface is deliberately deferred. If history is attempted
 - `process_table_init` establishes an empty table.
 - `process_table_create` rejects duplicate PIDs and a full table, then appends a process in `NEW`.
 - `process_table_find` returns a read-only pointer for an existing PID or `NULL` for an absent PID. The implementation can use a private mutable search helper without exposing mutable process pointers to other modules.
-- `process_table_admit` accepts only `READY_ACTIVE` or `READY_SUSPENDED` as the requested admission destination and delegates the state change to `process_table_transition`.
+- `process_table_admit` accepts only an existing `NEW` process and only `READY_ACTIVE` or `READY_SUSPENDED` as the requested admission destination, then delegates the state change to `process_table_transition`.
 - `process_table_transition` finds the PID, calls `state_transition_is_legal`, checks CPU availability when the destination is `RUNNING`, and only then writes the new state.
 
 For a dispatch request, legality is checked before CPU availability. Thus dispatching a process from a disallowed state is an invalid transition, while dispatching a `READY_ACTIVE` process during another process's execution is `OPERATION_CPU_BUSY`.
@@ -126,14 +126,14 @@ For a dispatch request, legality is checked before CPU availability. Thus dispat
 - `state_name` converts the seven enum values to `NEW`, `READY_ACTIVE`, `READY_SUSPENDED`, `RUNNING`, `BLOCKED_ACTIVE`, `BLOCKED_SUSPENDED`, and `TERMINATED` exactly.
 - `state_transition_is_legal` accepts only the twelve source/destination pairs in [REQUIREMENTS.md](REQUIREMENTS.md). All other pairs, including every outgoing pair from `TERMINATED`, are rejected.
 
-The validation approach will be documented in mouadamjar's focused module documentation. An explicit twelve-pair table or switch is suitable; other modules must not copy it as a second authority.
+The validation approach is documented in [STATE_VALIDATION.md](STATE_VALIDATION.md). The implementation uses a source-state switch; other modules must not copy it as a second authority.
 
 ### CPU operations — youssefkasper
 
 `src/cpu_operations.c` implements:
 
 - `cpu_dispatch`: request `READY_ACTIVE -> RUNNING`; the shared transition gate rejects a busy CPU.
-- `cpu_request_io`: request `RUNNING -> BLOCKED_ACTIVE`.
+- `cpu_request_io`: require a currently `RUNNING` process and request `RUNNING -> BLOCKED_ACTIVE`; other source states are rejected before mutation.
 - `cpu_terminate`: request `RUNNING -> TERMINATED`.
 - `cpu_owner`: scan the process table and return the read-only `RUNNING` process, or `NULL` when the CPU is idle.
 
@@ -171,11 +171,12 @@ The CLI maps each `OperationResult` to a clear message. Core modules return stat
 
 ## Build and checks for implementation
 
-The Makefile will support:
+The Makefile supports:
 
 ```sh
 make
 make test
+make sanitize
 make clean
 ```
 
@@ -185,7 +186,7 @@ Strict compilation flags:
 -std=c11 -Wall -Wextra -Wpedantic -Werror
 ```
 
-A separate optional sanitizer target may add AddressSanitizer and UndefinedBehaviorSanitizer when supported. It is not part of setup, and no sanitizer result is claimed without executing it.
+`make` links the real production executable. `make test` runs the focused, real-module integration, isolated CLI, and production CLI checks. `make sanitize` runs the same complete suite with AddressSanitizer and UndefinedBehaviorSanitizer. The executed results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## Comment style
 
